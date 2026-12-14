@@ -421,14 +421,26 @@ def deterministic_jitter(seed_str: str, spread_lon: float, spread_lat: float) ->
     return u1 * spread_lon, u2 * spread_lat
 
 
+def within_country_bounds(country: str, lon: float, lat: float) -> bool:
+    if country not in COUNTRY_COORDS or country in ("Global", "EU", "Europe"):
+        return True
+    cx, cy, sx, sy = COUNTRY_COORDS[country]
+    max_lon = max(sx * 2.5, 18.0)
+    max_lat = max(sy * 2.5, 14.0)
+    # Allow Alaska/Hawaii for USA
+    if country == "USA":
+        max_lon, max_lat = 65.0, 32.0
+    return abs(lon - cx) <= max_lon and abs(lat - cy) <= max_lat
+
+
 def geolocate(ev_id: str, country: str, lead: str, title: str) -> tuple[float, float]:
     hay = f"{lead} {title}".lower()
     for city, (clon, clat) in CITY_HINTS:
-        if city in hay:
+        if re.search(rf"\b{re.escape(city)}\b", hay) and within_country_bounds(country, clon, clat):
             dlon, dlat = deterministic_jitter(ev_id, 0.55, 0.55)
             return round(clon + dlon, 3), round(clat + dlat, 3)
     for region, (rlon, rlat, rsx, rsy) in REGION_HINTS:
-        if re.search(rf"\b{re.escape(region)}\b", hay):
+        if re.search(rf"\b{re.escape(region)}\b", hay) and within_country_bounds(country, rlon, rlat):
             dlon, dlat = deterministic_jitter(ev_id, rsx * 0.85, rsy * 0.85)
             return round(max(-179.0, min(179.0, rlon + dlon)), 3), round(max(-58.0, min(74.0, rlat + dlat)), 3)
     cx, cy, sx, sy = COUNTRY_COORDS.get(country, (0.0, 20.0, 6.0, 4.0))
