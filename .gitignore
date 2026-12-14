@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.vercel/
+.wrangler/
