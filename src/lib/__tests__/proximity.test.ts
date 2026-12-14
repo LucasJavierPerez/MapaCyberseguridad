@@ -5,6 +5,7 @@ import {
   countZoneTiers,
   findNearbyIncidents,
   hitScaleForDistance,
+  markerScaleForDistance,
   pickRadiusForDistance,
   zoneTitle,
 } from '../proximity';
@@ -40,10 +41,12 @@ describe('proximity helpers', () => {
     expect(angularDistanceRad(0, 0, 0, 90)).toBeCloseTo(Math.PI / 2, 5);
   });
 
-  it('scales pick radius and hit scale smoothly with camera distance', () => {
+  it('scales pick radius, hit scale, and marker scale smoothly with camera distance', () => {
     expect(pickRadiusForDistance(4.2)).toBeGreaterThan(pickRadiusForDistance(2.0));
     expect(pickRadiusForDistance(1.12)).toBeLessThan(pickRadiusForDistance(2.0));
     expect(hitScaleForDistance(1.15)).toBeLessThan(hitScaleForDistance(4.0));
+    expect(markerScaleForDistance(1.06)).toBeLessThan(markerScaleForDistance(2.4));
+    expect(markerScaleForDistance(4.2)).toBe(1);
   });
 
   it('finds nearby stacked incidents and sorts by tier then score then distance', () => {

@@ -30,7 +30,17 @@ export function pickRadiusForDistance(cameraDistance: number): number {
  */
 export function hitScaleForDistance(cameraDistance: number): number {
   const raw = (cameraDistance - 0.9) / 2.6;
-  return Math.min(1.15, Math.max(0.32, raw));
+  return Math.min(1.15, Math.max(0.24, raw));
+}
+
+/**
+ * Adaptive 3D visual scale for pins/columns/halos as the camera zooms in.
+ * Keeps markers crisp globally while shrinking them in world space up close so
+ * neighboring points separate cleanly on screen.
+ */
+export function markerScaleForDistance(cameraDistance: number): number {
+  const raw = (cameraDistance - 0.88) / 2.9;
+  return Math.min(1.0, Math.max(0.24, raw));
 }
 
 /**

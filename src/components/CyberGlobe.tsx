@@ -50,7 +50,7 @@ import {
   polygonToSegments,
   slerpDirection,
 } from '../lib/geo';
-import { findNearbyIncidents, hitScaleForDistance, pickRadiusForDistance } from '../lib/proximity';
+import { findNearbyIncidents, hitScaleForDistance, markerScaleForDistance, pickRadiusForDistance } from '../lib/proximity';
 import {
   atmosphereShader,
   baseSphereShader,
@@ -82,7 +82,7 @@ interface CyberGlobeProps {
 /* Constants                                                                  */
 /* -------------------------------------------------------------------------- */
 
-const MIN_DISTANCE = 1.12;
+const MIN_DISTANCE = 1.06;
 const MAX_DISTANCE = 6;
 const DEFAULT_DISTANCE = 4.2;
 const SURFACE = GLOBE_RADIUS + 0.004;
@@ -145,6 +145,12 @@ interface HoverInfo {
   nearbyCount: number;
 }
 
+interface MarkerLayer {
+  mesh: InstancedMesh;
+  items: readonly Incident[];
+  place: (incident: Incident, n: Vector3, markerScale: number, outPos: Vector3, outScale: Vector3) => void;
+}
+
 interface EngineCallbacks {
   onSelect: (id: string) => void;
   onPickZone: (incidents: Incident[], anchor: Incident) => void;
@@ -177,6 +183,9 @@ class GlobeEngine {
   private readonly dashedRing: LineLoop;
 
   private markerMeshes: InstancedMesh[] = [];
+  private markerLayers: MarkerLayer[] = [];
+  private incidentNormals = new Map<string, Vector3>();
+  private lastMarkerScale = 1;
   private hitMesh: InstancedMesh | null = null;
   private hitIds: string[] = [];
   private hitCenters = new Float32Array(0);
@@ -394,12 +403,15 @@ class GlobeEngine {
     const normal = new Vector3();
     const normals = new Map<string, Vector3>();
     for (const incident of incidents) normals.set(incident.id, latLonToVector3(incident.lat, incident.lon, 1).normalize());
+    this.incidentNormals = normals;
+    const initialScale = markerScaleForDistance(this.camera.position.length());
+    this.lastMarkerScale = initialScale;
 
     const addInstanced = (
       geometry: BufferGeometry,
       material: Material,
       items: readonly Incident[],
-      place: (incident: Incident, n: Vector3, outPos: Vector3, outScale: Vector3) => void,
+      place: MarkerLayer['place'],
       renderOrder = 0,
     ): InstancedMesh | null => {
       if (items.length === 0) return null;
@@ -408,7 +420,7 @@ class GlobeEngine {
       mesh.renderOrder = renderOrder;
       items.forEach((incident, i) => {
         normal.copy(normals.get(incident.id) as Vector3);
-        place(incident, normal, position, scale);
+        place(incident, normal, initialScale, position, scale);
         quaternion.setFromUnitVectors(UP, normal);
         matrix.compose(position, quaternion, scale);
         mesh.setMatrixAt(i, matrix);
@@ -416,6 +428,7 @@ class GlobeEngine {
       mesh.instanceMatrix.needsUpdate = true;
       this.markerGroup.add(mesh);
       this.markerMeshes.push(mesh);
+      this.markerLayers.push({ mesh, items, place });
       return mesh;
     };
 
@@ -425,10 +438,10 @@ class GlobeEngine {
     // Tier 1: column + glowing head + halo + pulsing ring.
     const t1 = byTier[1];
     const h1 = COLUMN_HEIGHT[1] ?? 0.14;
-    addInstanced(geo.column, mats.t1, t1, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS), s.set(0.8, h1, 0.8)));
-    addInstanced(geo.unitSphere, mats.t1Head, t1, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h1), s.setScalar(0.0115)));
-    addInstanced(geo.unitSphere, mats.t1Halo, t1, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h1), s.setScalar(0.024)), 2);
-    const ring = addInstanced(geo.pulseRing, mats.t1Ring, t1, (_i, n, p, s) => void (p.copy(n).multiplyScalar(SURFACE + 0.001), s.setScalar(1)), 3);
+    addInstanced(geo.column, mats.t1, t1, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS), s.set(0.8 * ms, h1 * ms, 0.8 * ms)));
+    addInstanced(geo.unitSphere, mats.t1Head, t1, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h1 * ms), s.setScalar(0.0115 * ms)));
+    addInstanced(geo.unitSphere, mats.t1Halo, t1, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h1 * ms), s.setScalar(0.024 * ms)), 2);
+    const ring = addInstanced(geo.pulseRing, mats.t1Ring, t1, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(SURFACE + 0.001), s.setScalar(Math.max(0.35, ms))), 3);
     if (ring) {
       const phases = new Float32Array(t1.length);
       t1.forEach((_incident, i) => {
@@ -441,17 +454,17 @@ class GlobeEngine {
     // Tier 2: medium amber column.
     const t2 = byTier[2];
     const h2 = COLUMN_HEIGHT[2] ?? 0.07;
-    addInstanced(geo.column, mats.t2, t2, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS), s.set(0.65, h2, 0.65)));
-    addInstanced(geo.unitSphere, mats.t2, t2, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h2), s.setScalar(0.0072)));
-    addInstanced(geo.unitSphere, mats.t2Halo, t2, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h2), s.setScalar(0.014)), 2);
+    addInstanced(geo.column, mats.t2, t2, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS), s.set(0.65 * ms, h2 * ms, 0.65 * ms)));
+    addInstanced(geo.unitSphere, mats.t2, t2, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h2 * ms), s.setScalar(0.0072 * ms)));
+    addInstanced(geo.unitSphere, mats.t2Halo, t2, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + h2 * ms), s.setScalar(0.014 * ms)), 2);
 
     // Tier 3: compact teal node on the surface.
     const t3 = byTier[3];
-    addInstanced(geo.unitSphere, mats.t3, t3, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.006), s.setScalar(0.0085)));
-    addInstanced(geo.unitSphere, mats.t3Halo, t3, (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.006), s.setScalar(0.015)), 2);
+    addInstanced(geo.unitSphere, mats.t3, t3, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.004 + 0.002 * ms), s.setScalar(0.0085 * ms)));
+    addInstanced(geo.unitSphere, mats.t3Halo, t3, (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.004 + 0.002 * ms), s.setScalar(0.015 * ms)), 2);
 
     // Tier 4: tiny dim dot.
-    addInstanced(geo.unitSphere, mats.t4, byTier[4], (_i, n, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.004), s.setScalar(0.0055)), 1);
+    addInstanced(geo.unitSphere, mats.t4, byTier[4], (_i, n, ms, p, s) => void (p.copy(n).multiplyScalar(GLOBE_RADIUS + 0.003 + 0.001 * ms), s.setScalar(0.0055 * ms)), 1);
 
     // Invisible, generous hit-targets used for raycasting.
     const hitGeometry = this.sharedGeometry.hit;
@@ -754,7 +767,11 @@ class GlobeEngine {
     this.updateFlight(now);
 
     const distance = this.camera.position.length();
-    this.controls.rotateSpeed = clamp(0.22 + (distance - MIN_DISTANCE) * 0.2, 0.22, 0.85);
+    this.controls.rotateSpeed = clamp(0.06 + (distance - MIN_DISTANCE) * 0.22, 0.06, 0.85);
+    const desiredScale = markerScaleForDistance(distance);
+    if (Math.abs(desiredScale - this.lastMarkerScale) > 0.012) {
+      this.applyMarkerScale(desiredScale);
+    }
     const idle = now - this.lastInteraction > 2500;
     this.controls.autoRotate = this.autoRotatePref && !this.userActive && !this.flight && this.selectedId === null && idle;
     this.controls.update(dt);
@@ -775,6 +792,47 @@ class GlobeEngine {
 
     this.renderer.render(this.scene, this.camera);
   };
+
+  private applyMarkerScale(ms: number): void {
+    this.lastMarkerScale = ms;
+    if (this.markerLayers.length === 0) return;
+    const matrix = new Matrix4();
+    const quaternion = new Quaternion();
+    const position = new Vector3();
+    const scale = new Vector3();
+    const normal = new Vector3();
+
+    for (const layer of this.markerLayers) {
+      layer.items.forEach((incident, i) => {
+        const n = this.incidentNormals.get(incident.id);
+        if (!n) return;
+        normal.copy(n);
+        layer.place(incident, normal, ms, position, scale);
+        quaternion.setFromUnitVectors(UP, normal);
+        matrix.compose(position, quaternion, scale);
+        layer.mesh.setMatrixAt(i, matrix);
+      });
+      layer.mesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Keep hit-target centers aligned with scaled column heights.
+    if (this.hitMesh && this.visibleIncidents.length > 0) {
+      this.visibleIncidents.forEach((incident, i) => {
+        const n = this.incidentNormals.get(incident.id);
+        if (!n) return;
+        const lift = (COLUMN_HEIGHT[incident.tier] ?? 0.006) * 0.55 * ms;
+        position.copy(n).multiplyScalar(GLOBE_RADIUS + lift);
+        scale.setScalar(this.hitRadii[i]);
+        matrix.compose(position, quaternion.identity(), scale);
+        this.hitMesh?.setMatrixAt(i, matrix);
+        this.hitCenters.set([position.x, position.y, position.z], i * 3);
+      });
+      this.hitMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    this.selection.scale.setScalar(Math.max(0.32, ms));
+    this.hoverRing.scale.setScalar(Math.max(0.32, ms));
+  }
 
   private updateFlight(now: number): void {
     const plan = this.flight;
@@ -932,9 +990,10 @@ class GlobeEngine {
 
   private placeHoverRing(incident: Incident): void {
     const normal = latLonToVector3(incident.lat, incident.lon, 1).normalize();
-    const lift = (COLUMN_HEIGHT[incident.tier] ?? 0) + 0.004;
+    const lift = (COLUMN_HEIGHT[incident.tier] ?? 0) * this.lastMarkerScale + 0.004;
     this.hoverRing.position.copy(normal).multiplyScalar(GLOBE_RADIUS + (incident.tier <= 2 ? lift : 0.005));
     this.hoverRing.quaternion.setFromUnitVectors(UP, normal);
+    this.hoverRing.scale.setScalar(Math.max(0.32, this.lastMarkerScale));
     this.hoverRing.visible = true;
   }
 
@@ -977,6 +1036,8 @@ class GlobeEngine {
       mesh.dispose();
     }
     this.markerMeshes = [];
+    this.markerLayers = [];
+    this.incidentNormals.clear();
     if (this.hitMesh) {
       this.scene.remove(this.hitMesh);
       this.hitMesh.dispose();

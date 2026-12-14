@@ -99,7 +99,7 @@ export default function App() {
 
   const handleZoomZoneCloser = useCallback(() => {
     if (!zoneAnchor) return;
-    globeRef.current?.flyTo(zoneAnchor.lat, zoneAnchor.lon, 1.2);
+    globeRef.current?.flyTo(zoneAnchor.lat, zoneAnchor.lon, 1.12);
   }, [zoneAnchor]);
 
   // Keep active zone synchronized with current filters.

@@ -265,6 +265,128 @@ CITY_HINTS: list[tuple[str, tuple[float, float]]] = [
     ("wellington", (174.78, -41.29)),
 ]
 
+# State / province / regional coordinates for much better geographic spread
+REGION_HINTS: list[tuple[str, tuple[float, float, float, float]]] = [
+    # USA states
+    ("california", (-119.5, 36.7, 3.2, 4.5)),
+    ("texas", (-99.3, 31.2, 5.0, 4.0)),
+    ("florida", (-81.6, 28.0, 2.2, 3.2)),
+    ("new york", (-75.5, 42.9, 3.0, 2.0)),
+    ("pennsylvania", (-77.8, 40.9, 2.8, 1.4)),
+    ("illinois", (-89.2, 40.1, 1.8, 2.6)),
+    ("ohio", (-82.8, 40.4, 2.0, 1.8)),
+    ("georgia", (-83.4, 32.7, 2.0, 2.2)),
+    ("north carolina", (-79.4, 35.5, 3.2, 1.3)),
+    ("michigan", (-84.7, 43.8, 2.2, 2.2)),
+    ("new jersey", (-74.6, 40.2, 0.9, 1.3)),
+    ("virginia", (-78.7, 37.5, 2.6, 1.4)),
+    ("washington", (-120.5, 47.4, 3.0, 1.8)),
+    ("arizona", (-111.7, 34.2, 2.6, 2.6)),
+    ("massachusetts", (-71.8, 42.3, 1.5, 0.7)),
+    ("tennessee", (-86.4, 35.8, 3.4, 1.0)),
+    ("indiana", (-86.2, 39.9, 1.5, 2.0)),
+    ("missouri", (-92.5, 38.4, 2.6, 2.0)),
+    ("maryland", (-76.7, 39.0, 1.5, 0.8)),
+    ("wisconsin", (-89.8, 44.6, 2.0, 2.2)),
+    ("colorado", (-105.5, 39.0, 3.0, 2.0)),
+    ("minnesota", (-94.3, 46.2, 2.6, 2.8)),
+    ("south carolina", (-80.9, 33.9, 1.8, 1.4)),
+    ("alabama", (-86.8, 32.8, 1.6, 2.2)),
+    ("louisiana", (-92.0, 31.0, 2.2, 1.6)),
+    ("kentucky", (-85.3, 37.5, 2.8, 1.2)),
+    ("oregon", (-120.6, 44.0, 3.0, 2.0)),
+    ("oklahoma", (-97.5, 35.5, 3.0, 1.5)),
+    ("connecticut", (-72.7, 41.6, 0.9, 0.5)),
+    ("utah", (-111.7, 39.3, 2.0, 2.6)),
+    ("iowa", (-93.5, 42.0, 2.6, 1.5)),
+    ("nevada", (-116.8, 39.3, 2.6, 3.2)),
+    ("arkansas", (-92.4, 34.9, 2.0, 1.6)),
+    ("mississippi", (-89.7, 32.7, 1.5, 2.2)),
+    ("kansas", (-98.4, 38.5, 3.2, 1.5)),
+    ("new mexico", (-106.1, 34.4, 2.6, 2.6)),
+    ("nebraska", (-99.8, 41.5, 3.4, 1.4)),
+    ("idaho", (-114.6, 44.3, 2.0, 3.0)),
+    ("west virginia", (-80.6, 38.9, 1.6, 1.4)),
+    ("hawaii", (-156.3, 20.8, 1.6, 1.0)),
+    ("new hampshire", (-71.6, 43.7, 0.7, 1.2)),
+    ("maine", (-69.2, 45.2, 1.6, 2.0)),
+    ("montana", (-109.6, 46.9, 4.4, 2.0)),
+    ("rhode island", (-71.5, 41.7, 0.3, 0.3)),
+    ("delaware", (-75.5, 39.0, 0.4, 0.6)),
+    ("south dakota", (-100.2, 44.4, 3.2, 1.5)),
+    ("north dakota", (-100.4, 47.4, 3.2, 1.4)),
+    ("alaska", (-151.0, 63.5, 6.0, 3.0)),
+    ("vermont", (-72.6, 44.0, 0.6, 1.2)),
+    ("wyoming", (-107.5, 43.0, 2.8, 1.8)),
+    # Germany states
+    ("bavaria", (11.5, 48.8, 2.4, 1.6)),
+    ("bayern", (11.5, 48.8, 2.4, 1.6)),
+    ("baden-württemberg", (9.1, 48.6, 1.8, 1.4)),
+    ("north rhine-westphalia", (7.4, 51.4, 1.8, 1.2)),
+    ("nordrhein-westfalen", (7.4, 51.4, 1.8, 1.2)),
+    ("hesse", (9.0, 50.6, 1.4, 1.4)),
+    ("hessen", (9.0, 50.6, 1.4, 1.4)),
+    ("lower saxony", (9.7, 52.7, 2.4, 1.4)),
+    ("niedersachsen", (9.7, 52.7, 2.4, 1.4)),
+    ("saxony", (13.3, 51.0, 1.8, 0.9)),
+    ("sachsen", (13.3, 51.0, 1.8, 0.9)),
+    ("rhineland-palatinate", (7.4, 49.9, 1.2, 1.1)),
+    ("brandenburg", (13.5, 52.4, 1.8, 1.2)),
+    ("schleswig-holstein", (9.8, 54.2, 1.4, 0.9)),
+    ("thuringia", (11.0, 50.9, 1.3, 0.8)),
+    # France regions
+    ("île-de-france", (2.4, 48.7, 1.0, 0.7)),
+    ("auvergne", (4.5, 45.5, 2.2, 1.4)),
+    ("occitanie", (2.2, 43.7, 2.8, 1.4)),
+    ("nouvelle-aquitaine", (-0.1, 45.2, 2.2, 2.4)),
+    ("bretagne", (-2.8, 48.2, 2.0, 0.9)),
+    ("normandie", (0.1, 49.1, 2.0, 0.9)),
+    ("grand est", (5.8, 48.7, 2.4, 1.4)),
+    ("hauts-de-france", (2.8, 50.2, 1.8, 1.0)),
+    ("provence", (5.9, 43.9, 1.8, 1.0)),
+    # Japan prefectures
+    ("hokkaido", (142.8, 43.4, 3.0, 2.0)),
+    ("aichi", (137.1, 35.1, 0.8, 0.7)),
+    ("kanagawa", (139.4, 35.4, 0.6, 0.5)),
+    ("saitama", (139.5, 36.0, 0.7, 0.5)),
+    ("chiba", (140.2, 35.5, 0.7, 0.8)),
+    ("hyogo", (134.9, 35.0, 0.8, 0.8)),
+    ("shizuoka", (138.3, 35.0, 1.2, 0.6)),
+    ("hiroshima", (132.8, 34.6, 1.0, 0.6)),
+    ("miyagi", (140.9, 38.4, 0.8, 0.8)),
+    # UK / Canada / Australia / Brazil / Argentina
+    ("scotland", (-4.2, 56.8, 2.4, 1.8)),
+    ("wales", (-3.7, 52.3, 1.2, 1.2)),
+    ("ontario", (-80.5, 44.5, 4.5, 2.6)),
+    ("quebec", (-72.5, 46.8, 4.0, 2.2)),
+    ("british columbia", (-123.5, 50.5, 4.0, 2.6)),
+    ("alberta", (-114.5, 52.5, 3.0, 3.0)),
+    ("victoria", (144.3, -37.0, 3.0, 1.8)),
+    ("new south wales", (148.5, -33.0, 4.0, 2.6)),
+    ("queensland", (147.0, -24.0, 4.5, 4.0)),
+    ("western australia", (118.0, -29.0, 4.0, 4.0)),
+    ("minas gerais", (-44.5, -18.8, 4.0, 3.5)),
+    ("paraná", (-51.5, -24.7, 3.0, 2.0)),
+    ("rio grande do sul", (-53.0, -29.8, 3.0, 2.4)),
+    ("bahia", (-41.7, -12.5, 3.5, 3.5)),
+    ("santa catarina", (-50.5, -27.2, 2.4, 1.4)),
+    ("santa fe", (-61.0, -31.5, 2.0, 3.0)),
+    ("mendoza", (-68.6, -34.2, 1.8, 2.5)),
+    ("santa cruz", (-69.5, -48.8, 3.0, 2.5)),
+    ("tierra del fuego", (-67.8, -54.4, 1.4, 0.9)),
+    ("misiones", (-54.7, -26.8, 1.2, 1.4)),
+    ("corrientes", (-57.8, -28.8, 1.8, 1.6)),
+    ("tucumán", (-65.3, -27.0, 0.9, 0.9)),
+    ("salta", (-64.8, -24.8, 2.4, 1.8)),
+    ("chubut", (-68.5, -44.0, 3.0, 2.0)),
+    ("neuquén", (-70.0, -38.8, 1.8, 2.0)),
+    ("flanders", (4.4, 51.0, 1.4, 0.5)),
+    ("wallonia", (4.9, 50.3, 1.5, 0.6)),
+    ("catalonia", (1.8, 41.7, 1.4, 1.0)),
+    ("andalusia", (-4.8, 37.4, 2.8, 1.2)),
+    ("lombardy", (9.8, 45.6, 1.5, 0.9)),
+]
+
 SECTOR_RULES: list[tuple[str, str]] = [
     ("Gobierno", r"\b(government|ministry|municipality|municipal|city of|town of|council|authority|parliament|police|court|justice|embassy|customs|tax office|public sector|mayor|city hall|senate|federal|agency|administration|gobierno|ministerio|municipalidad|diputados|prefectural|borough|commune|county of|state agency|public administration|election|voting|defense ministry|military|army|navy|air force)\b"),
     ("Salud", r"\b(hospital|health|clinic|medical|pharma|healthcare|doctor|patient|dental|biotech|care home|nursing|ambulance|blood|oncology|mental health|sanit|clinica|pharmacy|diagnostic|radiology|medtech|laboratory|ivf)\b"),
@@ -303,13 +425,49 @@ def geolocate(ev_id: str, country: str, lead: str, title: str) -> tuple[float, f
     hay = f"{lead} {title}".lower()
     for city, (clon, clat) in CITY_HINTS:
         if city in hay:
-            dlon, dlat = deterministic_jitter(ev_id, 0.35, 0.35)
+            dlon, dlat = deterministic_jitter(ev_id, 0.55, 0.55)
             return round(clon + dlon, 3), round(clat + dlat, 3)
+    for region, (rlon, rlat, rsx, rsy) in REGION_HINTS:
+        if re.search(rf"\b{re.escape(region)}\b", hay):
+            dlon, dlat = deterministic_jitter(ev_id, rsx * 0.85, rsy * 0.85)
+            return round(max(-179.0, min(179.0, rlon + dlon)), 3), round(max(-58.0, min(74.0, rlat + dlat)), 3)
     cx, cy, sx, sy = COUNTRY_COORDS.get(country, (0.0, 20.0, 6.0, 4.0))
-    dlon, dlat = deterministic_jitter(ev_id, sx * 0.85, sy * 0.85)
+    # Slightly wider spread for large countries without a matched city/region
+    dlon, dlat = deterministic_jitter(ev_id, sx * 1.15, sy * 1.15)
     lon = max(-179.0, min(179.0, cx + dlon))
     lat = max(-58.0, min(74.0, cy + dlat))
     return round(lon, 3), round(lat, 3)
+
+
+def relax_overlaps(incidents: list[dict[str, Any]], min_deg: float = 0.55, iterations: int = 5) -> None:
+    """Gently pushes colliding points apart so zoomed-in dense clusters remain individually clickable."""
+    n = len(incidents)
+    for _ in range(iterations):
+        for i in range(n):
+            a = incidents[i]
+            cos_lat = max(0.25, math.cos(math.radians(a["lat"])))
+            for j in range(i + 1, n):
+                b = incidents[j]
+                dlat = b["lat"] - a["lat"]
+                if abs(dlat) >= min_deg:
+                    continue
+                dlon = (b["lon"] - a["lon"]) * cos_lat
+                if abs(dlon) >= min_deg:
+                    continue
+                dist = math.hypot(dlon, dlat)
+                if dist >= min_deg:
+                    continue
+                if dist < 1e-4:
+                    # Deterministic angle fallback for identical coords
+                    ang = ((i * 2.399963 + j * 0.618033) % (2 * math.pi))
+                    ux, uy = math.cos(ang), math.sin(ang)
+                else:
+                    ux, uy = dlon / dist, dlat / dist
+                push = (min_deg - dist) * 0.38
+                a["lon"] = round(max(-179.0, min(179.0, a["lon"] - (ux * push) / cos_lat)), 3)
+                a["lat"] = round(max(-58.0, min(74.0, a["lat"] - uy * push)), 3)
+                b["lon"] = round(max(-179.0, min(179.0, b["lon"] + (ux * push) / cos_lat)), 3)
+                b["lat"] = round(max(-58.0, min(74.0, b["lat"] + uy * push)), 3)
 
 
 def extract_records(text: str) -> int | None:
@@ -736,6 +894,7 @@ def main() -> None:
             })
 
     incidents = [classify_event(e) for e in raw_events]
+    relax_overlaps(incidents)
     clusters, arcs = build_clusters_and_arcs(incidents)
 
     # Identify top landmark incident IDs for quick spotlight navigation
