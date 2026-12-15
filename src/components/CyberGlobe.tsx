@@ -59,7 +59,8 @@ import {
   rimShader,
   travellerShader,
 } from '../lib/shaders';
-import { TIER_META } from '../lib/tiers';
+import { translateSector, useI18n } from '../lib/i18n';
+import { TIER_META, getTierMeta } from '../lib/tiers';
 import type { Arc, Incident, Tier, WorldLand } from '../types/incidents';
 
 export interface CyberGlobeHandle {
@@ -1071,6 +1072,7 @@ export const CyberGlobe = forwardRef<CyberGlobeHandle, CyberGlobeProps>(function
   { land, incidents, arcs, selected, highlightedId = null, autoRotate, onSelect, onPickZone },
   ref,
 ) {
+  const { lang, t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<GlobeEngine | null>(null);
@@ -1157,14 +1159,14 @@ export const CyberGlobe = forwardRef<CyberGlobeHandle, CyberGlobeProps>(function
 
   const hovered = hoverInfo?.incident ?? null;
   const nearbyCount = hoverInfo?.nearbyCount ?? 0;
-  const tierMeta = hovered ? TIER_META[hovered.tier] : null;
+  const tierMeta = hovered ? getTierMeta(hovered.tier, lang) : null;
 
   return (
-    <div className="globe-root" ref={containerRef} onPointerMove={handlePointerMove} role="img" aria-label="Globo 3D interactivo con incidentes de ciberseguridad">
+    <div className="globe-root" ref={containerRef} onPointerMove={handlePointerMove} role="img" aria-label={t.globeAria}>
       {error && (
         <div className="globe-error" role="alert">
-          <strong>No se pudo iniciar el globo 3D.</strong>
-          <span>Tu navegador o dispositivo no tiene WebGL disponible. Probá con otro navegador o activá la aceleración por hardware.</span>
+          <strong>{t.webglErrorTitle}</strong>
+          <span>{t.webglErrorBody}</span>
         </div>
       )}
       <div ref={tooltipRef} className={`globe-tooltip${hovered ? ' is-visible' : ''}`} aria-hidden="true">
@@ -1177,12 +1179,10 @@ export const CyberGlobe = forwardRef<CyberGlobeHandle, CyberGlobeProps>(function
               </span>
               <span>{hovered.country}</span>
             </div>
-            {hovered.sectors[0] && <div className="tooltip-sector">{hovered.sectors.join(' · ')}</div>}
-            {nearbyCount > 1 && (
-              <div className="tooltip-cluster">
-                +{nearbyCount - 1} incidentes en esta zona · clic para elegir
-              </div>
+            {hovered.sectors[0] && (
+              <div className="tooltip-sector">{hovered.sectors.map((s) => translateSector(s, lang)).join(' · ')}</div>
             )}
+            {nearbyCount > 1 && <div className="tooltip-cluster">{t.tooltipNearby(nearbyCount - 1)}</div>}
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatEuro, formatRecords } from '../lib/format';
-import { CONFIRMATION_LABEL, TIER_META, formatMonth } from '../lib/tiers';
+import { translateCia, translateCluster, translateSector, translateVector, useI18n } from '../lib/i18n';
+import { TIER_META, formatMonth, getConfirmationLabel } from '../lib/tiers';
 import type { Cluster, Incident } from '../types/incidents';
 import { TierBadge, tierStyle } from './TierBadge';
 
@@ -28,6 +29,7 @@ export function IncidentDrawer({
   onSelect,
   onClose,
 }: IncidentDrawerProps) {
+  const { lang, t } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { metrics } = incident;
   const hasMetrics = metrics.recordsExposed !== null || metrics.financialLossEur !== null || metrics.downtime;
@@ -35,26 +37,27 @@ export function IncidentDrawer({
   const others = clusterMembers.filter((member) => member.id !== incident.id);
   const isRoot = rootId === incident.id;
   const affected = cluster?.affectedCount ?? clusterMembers.length;
+  const clusterText = cluster ? translateCluster(cluster.id, cluster.name, cluster.description, lang) : null;
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [incident.id]);
 
   return (
-    <aside className="drawer glass" style={tierStyle(incident.tier)} aria-label={`Detalle de ${incident.org}`}>
+    <aside className="drawer glass" style={tierStyle(incident.tier)} aria-label={t.drawerDetailAria(incident.org)}>
       {zoneCount > 1 && onBackToZone && (
         <div className="drawer-backbar">
           <button type="button" className="drawer-back-btn" onClick={onBackToZone}>
-            ← Volver a la zona ({zoneCount} incidentes)
+            {t.drawerBackToZone(zoneCount)}
           </button>
         </div>
       )}
       <div className="drawer-head">
         <div className="drawer-badges">
           <TierBadge tier={incident.tier} />
-          <span className={`status status-${incident.confirmation}`}>{CONFIRMATION_LABEL[incident.confirmation]}</span>
+          <span className={`status status-${incident.confirmation}`}>{getConfirmationLabel(incident.confirmation, lang)}</span>
         </div>
-        <button type="button" className="icon-btn" aria-label="Cerrar detalle" onClick={onClose}>
+        <button type="button" className="icon-btn" aria-label={t.drawerCloseAria} onClick={onClose}>
           ×
         </button>
       </div>
@@ -62,53 +65,53 @@ export function IncidentDrawer({
       <div className="drawer-scroll" ref={scrollRef}>
         <h2 className="drawer-org">{incident.org}</h2>
         <p className="drawer-where">
-          {incident.country} · {incident.location} · {formatMonth(incident.date)}
+          {incident.country} · {incident.location} · {formatMonth(incident.date, lang)}
         </p>
 
         <h3 className="drawer-title">{incident.title}</h3>
         <p className="drawer-summary">{incident.summary}</p>
 
         <div className="tag-groups">
-          <TagRow label="Sector" tags={incident.sectors} />
-          <TagRow label="Vectores" tags={incident.vectors} />
-          <TagRow label="Tríada CIA" tags={incident.cia} />
+          <TagRow label={t.tagSector} tags={incident.sectors.map((s) => translateSector(s, lang))} />
+          <TagRow label={t.tagVectors} tags={incident.vectors.map((v) => translateVector(v, lang))} />
+          <TagRow label={t.tagCia} tags={incident.cia.map((c) => translateCia(c, lang))} />
         </div>
 
         {hasMetrics && (
           <div className="metrics">
             {metrics.recordsExposed !== null && (
               <div className="metric">
-                <span className="metric-value">{formatRecords(metrics.recordsExposed)}</span>
-                <span className="metric-label">Registros expuestos</span>
+                <span className="metric-value">{formatRecords(metrics.recordsExposed, lang)}</span>
+                <span className="metric-label">{t.metricRecords}</span>
               </div>
             )}
             {metrics.financialLossEur !== null && (
               <div className="metric">
-                <span className="metric-value">{formatEuro(metrics.financialLossEur)}</span>
-                <span className="metric-label">Pérdida estimada</span>
+                <span className="metric-value">{formatEuro(metrics.financialLossEur, lang)}</span>
+                <span className="metric-label">{t.metricLoss}</span>
               </div>
             )}
             {metrics.downtime && (
               <div className="metric">
-                <span className="metric-value metric-downtime">Caída operativa</span>
-                <span className="metric-label">Servicios interrumpidos</span>
+                <span className="metric-value metric-downtime">{t.metricDowntimeValue}</span>
+                <span className="metric-label">{t.metricDowntimeLabel}</span>
               </div>
             )}
           </div>
         )}
 
         {incident.clusterId && (
-          <section className="cascade" aria-label="Efecto dominó">
+          <section className="cascade" aria-label={t.cascadeAria}>
             <h4>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M3 14l4-8 3 5 3-9 4 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              Efecto dominó · {isRoot ? 'origen de la cascada' : 'víctima de la cascada'}
+              {t.cascadeHeading(isRoot)}
             </h4>
-            <p className="cascade-name">{cluster?.name ?? 'Cascada por proveedor compartido'}</p>
-            {cluster?.description && <p className="cascade-desc">{cluster.description}</p>}
+            <p className="cascade-name">{clusterText?.name ?? t.cascadeFallbackName}</p>
+            {clusterText?.description && <p className="cascade-desc">{clusterText.description}</p>}
             <p className="cascade-count">
-              <strong>{affected}</strong> organizaciones afectadas
+              <strong>{affected}</strong> {t.cascadeAffectedSuffix}
             </p>
             {others.length > 0 && (
               <ul className="cascade-list">
@@ -117,7 +120,7 @@ export function IncidentDrawer({
                     <button type="button" onClick={() => onSelect(member.id)}>
                       <span className="cascade-dot" style={{ background: TIER_META[member.tier].color }} aria-hidden="true" />
                       <span className="cascade-org">{member.org}</span>
-                      {member.id === rootId && <span className="cascade-root">Origen</span>}
+                      {member.id === rootId && <span className="cascade-root">{t.cascadeOriginBadge}</span>}
                     </button>
                   </li>
                 ))}
@@ -127,8 +130,8 @@ export function IncidentDrawer({
         )}
 
         {incident.sources.length > 0 && (
-          <section className="sources" aria-label="Fuentes">
-            <h4>Fuentes</h4>
+          <section className="sources" aria-label={t.sourcesHeading}>
+            <h4>{t.sourcesHeading}</h4>
             <ul>
               {incident.sources.map((source) => (
                 <li key={source.url}>
@@ -147,8 +150,8 @@ export function IncidentDrawer({
 
       {hasNextCritical && (
         <div className="drawer-foot">
-          <button type="button" className="btn btn-primary" onClick={onNextCritical}>
-            Siguiente crítico →
+          <button type="button" className="btn-next" onClick={onNextCritical}>
+            {t.nextCriticalBtn}
           </button>
         </div>
       )}
@@ -163,7 +166,7 @@ function TagRow({ label, tags }: { label: string; tags: readonly string[] }) {
       <span className="tag-label">{label}</span>
       <div className="tags">
         {tags.map((tag) => (
-          <span className="tag" key={tag}>
+          <span key={tag} className="tag">
             {tag}
           </span>
         ))}

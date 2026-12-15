@@ -1,4 +1,5 @@
 import type { Arc, Cluster, FilterResult, FilterState, Incident, Tier } from '../types/incidents';
+import { SECTOR_EN, VECTOR_EN } from './i18n';
 
 export const ALL_TIERS: readonly Tier[] = [1, 2, 3, 4];
 
@@ -29,7 +30,16 @@ export function matchesSearch(incident: Incident, query: string): boolean {
   const terms = normalizeText(query).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
   const haystack = normalizeText(
-    [incident.org, incident.country, incident.location, incident.title, ...incident.sectors, ...incident.vectors].join(' | '),
+    [
+      incident.org,
+      incident.country,
+      incident.location,
+      incident.title,
+      ...incident.sectors,
+      ...incident.sectors.map((s) => SECTOR_EN[s] ?? ''),
+      ...incident.vectors,
+      ...incident.vectors.map((v) => VECTOR_EN[v] ?? ''),
+    ].join(' | '),
   );
   return terms.every((term) => haystack.includes(term));
 }

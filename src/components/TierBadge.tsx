@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { TIER_META } from '../lib/tiers';
+import { useI18n } from '../lib/i18n';
+import { TIER_META, getTierMeta } from '../lib/tiers';
 import type { Tier } from '../types/incidents';
 
 export function tierStyle(tier: Tier): CSSProperties {
@@ -8,15 +9,17 @@ export function tierStyle(tier: Tier): CSSProperties {
 
 interface TierBadgeProps {
   tier: Tier;
-  /** Short form "T1" instead of "Tier 1 · Crítico". */
+  /** Short form "T1" instead of "Tier 1 · Crítico" / "Tier 1 · Critical". */
   compact?: boolean;
 }
 
 export function TierBadge({ tier, compact = false }: TierBadgeProps) {
+  const { lang } = useI18n();
+  const meta = getTierMeta(tier, lang);
   return (
     <span className="tier-badge" style={tierStyle(tier)}>
       <span className="tier-dot" aria-hidden="true" />
-      {compact ? `T${tier}` : TIER_META[tier].badge}
+      {compact ? `T${tier}` : meta.badge}
     </span>
   );
 }

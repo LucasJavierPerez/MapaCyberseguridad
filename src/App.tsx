@@ -8,9 +8,11 @@ import { TopHud } from './components/TopHud';
 import { ZonePicker } from './components/ZonePicker';
 import { useDataset } from './hooks/useDataset';
 import { ALL_TIERS, DEFAULT_FILTERS, filterArcs, filterIncidents, monthShare, nextCritical } from './lib/filters';
+import { useI18n } from './lib/i18n';
 import type { FilterState, Incident, Tier } from './types/incidents';
 
 export default function App() {
+  const { t } = useI18n();
   const { dataset, land, error } = useDataset();
   const globeRef = useRef<CyberGlobeHandle>(null);
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -215,16 +217,16 @@ export default function App() {
         <div className="status-screen" role={error ? 'alert' : 'status'}>
           {error ? (
             <>
-              <strong>No se pudieron cargar los datos</strong>
+              <strong>{t.loadErrorTitle}</strong>
               <span>{error}</span>
               <button type="button" className="btn" onClick={() => window.location.reload()}>
-                Reintentar
+                {t.retryBtn}
               </button>
             </>
           ) : (
             <>
               <span className="spinner" aria-hidden="true" />
-              <span>Cargando incidentes de ciberseguridad…</span>
+              <span>{t.loadingText}</span>
             </>
           )}
         </div>

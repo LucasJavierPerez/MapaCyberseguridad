@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatInt } from '../lib/format';
+import { useI18n } from '../lib/i18n';
 import type { Incident } from '../types/incidents';
 import { TierBadge } from './TierBadge';
 
@@ -25,6 +26,7 @@ interface TopHudProps {
 }
 
 export function TopHud({ counters, query, onQueryChange, matches, onPick, spotlightOpen, onToggleSpotlight, onOpenMethodology }: TopHudProps) {
+  const { lang, setLang, t } = useI18n();
   const [focused, setFocused] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,7 @@ export function TopHud({ counters, query, onQueryChange, matches, onPick, spotli
         </svg>
         <div>
           <h1>MapaCyberseguridad</h1>
-          <p>Incidentes globales · 2026</p>
+          <p>{t.brandSubtitle}</p>
         </div>
       </div>
 
@@ -66,8 +68,8 @@ export function TopHud({ counters, query, onQueryChange, matches, onPick, spotli
         <input
           type="search"
           value={query}
-          placeholder="Buscar organización, país o sector…"
-          aria-label="Buscar incidentes"
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchAria}
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => onQueryChange(event.target.value)}
@@ -83,13 +85,13 @@ export function TopHud({ counters, query, onQueryChange, matches, onPick, spotli
           }}
         />
         {query && (
-          <button type="button" className="search-clear" aria-label="Limpiar búsqueda" onClick={() => onQueryChange('')}>
+          <button type="button" className="search-clear" aria-label={t.clearSearchAria} onClick={() => onQueryChange('')}>
             ×
           </button>
         )}
         {showList && (
           <ul className="search-results" role="listbox">
-            {suggestions.length === 0 && <li className="search-empty">Sin resultados con los filtros actuales</li>}
+            {suggestions.length === 0 && <li className="search-empty">{t.searchEmpty}</li>}
             {suggestions.map((incident) => (
               <li key={incident.id} role="option" aria-selected="false">
                 <button
@@ -110,41 +112,59 @@ export function TopHud({ counters, query, onQueryChange, matches, onPick, spotli
       </div>
 
       <div className="hud-actions">
+        <div className="lang-switch" role="group" aria-label={t.langSwitchAria}>
+          <button
+            type="button"
+            className={`lang-btn${lang === 'es' ? ' is-active' : ''}`}
+            aria-pressed={lang === 'es'}
+            onClick={() => setLang('es')}
+          >
+            ES
+          </button>
+          <button
+            type="button"
+            className={`lang-btn${lang === 'en' ? ' is-active' : ''}`}
+            aria-pressed={lang === 'en'}
+            onClick={() => setLang('en')}
+          >
+            EN
+          </button>
+        </div>
         <button type="button" className={`btn${spotlightOpen ? ' is-active' : ''}`} aria-pressed={spotlightOpen} onClick={onToggleSpotlight}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M10 2.5l2.3 4.9 5.2.7-3.8 3.7.9 5.2L10 14.4l-4.6 2.6.9-5.2L2.5 8.1l5.2-.7z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
-          <span>Casos insignia</span>
+          <span>{t.spotlightBtn}</span>
         </button>
         <button type="button" className="btn" onClick={onOpenMethodology}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="10" cy="10" r="7.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10 9v5M10 6.2v.1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
           </svg>
-          <span>Metodología</span>
+          <span>{t.methodologyBtn}</span>
         </button>
       </div>
 
       <dl className="hud-counters" aria-live="polite">
         <div className="counter">
-          <dt>Incidentes</dt>
+          <dt>{t.counterIncidents}</dt>
           <dd>
-            {formatInt(counters.visible)}
-            <small> / {formatInt(counters.total)}</small>
+            {formatInt(counters.visible, lang)}
+            <small> / {formatInt(counters.total, lang)}</small>
           </dd>
         </div>
         <div className="counter">
-          <dt>Países</dt>
-          <dd>{formatInt(counters.countries)}</dd>
+          <dt>{t.counterCountries}</dt>
+          <dd>{formatInt(counters.countries, lang)}</dd>
         </div>
         <div className="counter counter-critical">
-          <dt>Críticos T1</dt>
-          <dd>{formatInt(counters.critical)}</dd>
+          <dt>{t.counterCritical}</dt>
+          <dd>{formatInt(counters.critical, lang)}</dd>
         </div>
         {counters.collapseActive && (
           <div className="counter counter-collapsed">
-            <dt>Cascadas agrupadas</dt>
-            <dd>+{formatInt(counters.collapsed)}</dd>
+            <dt>{t.counterCollapsed}</dt>
+            <dd>+{formatInt(counters.collapsed, lang)}</dd>
           </div>
         )}
       </dl>

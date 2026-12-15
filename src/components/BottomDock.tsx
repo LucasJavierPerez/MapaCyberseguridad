@@ -1,5 +1,6 @@
 import { ALL_TIERS } from '../lib/filters';
-import { CIA_OPTIONS, TIER_META } from '../lib/tiers';
+import { REGION_LABELS, translateCia, useI18n } from '../lib/i18n';
+import { CIA_OPTIONS, getTierMeta } from '../lib/tiers';
 import type { CiaFilter, FilterState, Tier } from '../types/incidents';
 import { tierStyle } from './TierBadge';
 
@@ -29,24 +30,27 @@ interface BottomDockProps {
 }
 
 export function BottomDock({ filters, onFiltersChange, tierCounts, autoRotate, onToggleRotate, onFly }: BottomDockProps) {
+  const { lang, t } = useI18n();
+
   const toggleTier = (tier: Tier) => {
     const active = filters.tiers.includes(tier);
-    const tiers = active ? filters.tiers.filter((t) => t !== tier) : ALL_TIERS.filter((t) => t === tier || filters.tiers.includes(t));
+    const tiers = active ? filters.tiers.filter((tItem) => tItem !== tier) : ALL_TIERS.filter((tItem) => tItem === tier || filters.tiers.includes(tItem));
     onFiltersChange({ ...filters, tiers });
   };
 
   const ciaChoices: ReadonlyArray<{ value: CiaFilter; label: string }> = [
-    { value: 'all', label: 'Todas' },
-    ...CIA_OPTIONS.map((value) => ({ value, label: value })),
+    { value: 'all', label: t.ciaAll },
+    ...CIA_OPTIONS.map((value) => ({ value, label: translateCia(value, lang) })),
   ];
 
   return (
-    <footer className="dock" aria-label="Controles del mapa">
+    <footer className="dock" aria-label={t.dockAria}>
       <div className="dock-row">
-        <div className="dock-group" role="group" aria-label="Filtrar por Tier">
-          <span className="dock-label">Tier</span>
+        <div className="dock-group" role="group" aria-label={t.tierGroupAria}>
+          <span className="dock-label">{t.tierLabel}</span>
           {ALL_TIERS.map((tier) => {
             const active = filters.tiers.includes(tier);
+            const meta = getTierMeta(tier, lang);
             return (
               <button
                 key={tier}
@@ -54,36 +58,36 @@ export function BottomDock({ filters, onFiltersChange, tierCounts, autoRotate, o
                 className={`chip tier-chip-btn${active ? ' is-active' : ''}`}
                 style={tierStyle(tier)}
                 aria-pressed={active}
-                title={`${TIER_META[tier].badge} · ${TIER_META[tier].range}`}
+                title={`${meta.badge} · ${meta.range}`}
                 onClick={() => toggleTier(tier)}
               >
                 <span className="tier-dot" aria-hidden="true" />
                 <span>T{tier}</span>
-                <span className="chip-label">{TIER_META[tier].label}</span>
+                <span className="chip-label">{meta.label}</span>
                 <span className="chip-count">{tierCounts[tier]}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="dock-group" role="group" aria-label="Cascadas">
-          <span className="dock-label">Cascadas</span>
+        <div className="dock-group" role="group" aria-label={t.cascadesGroupAria}>
+          <span className="dock-label">{t.cascadesLabel}</span>
           <button
             type="button"
             className={`chip${filters.onlyCascades ? ' is-active' : ''}`}
             aria-pressed={filters.onlyCascades}
             onClick={() => onFiltersChange({ ...filters, onlyCascades: !filters.onlyCascades })}
           >
-            Solo cascadas
+            {t.onlyCascades}
           </button>
           <button
             type="button"
             className={`chip${filters.collapseCascades ? ' is-active' : ''}`}
             aria-pressed={filters.collapseCascades}
-            title="Muestra solo el origen de cada cascada y oculta sus víctimas"
+            title={t.collapseCascadesTitle}
             onClick={() => onFiltersChange({ ...filters, collapseCascades: !filters.collapseCascades })}
           >
-            Agrupar cascadas
+            {t.collapseCascades}
           </button>
         </div>
 
@@ -97,13 +101,13 @@ export function BottomDock({ filters, onFiltersChange, tierCounts, autoRotate, o
               <path d="M6.5 4.5l9 5.5-9 5.5z" fill="currentColor" />
             </svg>
           )}
-          <span>{autoRotate ? 'Pausar giro' : 'Reanudar giro'}</span>
+          <span>{autoRotate ? t.pauseSpin : t.resumeSpin}</span>
         </button>
       </div>
 
       <div className="dock-row">
-        <div className="dock-group" role="group" aria-label="Tríada CIA">
-          <span className="dock-label">CIA</span>
+        <div className="dock-group" role="group" aria-label={t.ciaGroupAria}>
+          <span className="dock-label">{t.ciaLabel}</span>
           {ciaChoices.map((choice) => (
             <button
               key={choice.value}
@@ -116,15 +120,14 @@ export function BottomDock({ filters, onFiltersChange, tierCounts, autoRotate, o
             </button>
           ))}
         </div>
-        <div className="dock-group" role="group" aria-label="Vuelo de cámara">
-          <span className="dock-label">Cámara</span>
+        <div className="dock-group" role="group" aria-label={t.cameraGroupAria}>
+          <span className="dock-label">{t.cameraLabel}</span>
           {REGIONS.map((region) => (
             <button key={region.id} type="button" className="chip chip-region" onClick={() => onFly(region)}>
-              {region.label}
+              {REGION_LABELS[lang][region.id] ?? region.label}
             </button>
           ))}
         </div>
-
       </div>
     </footer>
   );
